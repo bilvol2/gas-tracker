@@ -35,6 +35,8 @@ label{display:block;font-weight:600;font-size:14px;margin:14px 0 5px;color:#2635
 label small{font-weight:400;color:var(--mut)}
 input,select,button,textarea{font:inherit}
 input,select{width:100%;padding:12px 13px;border:1px solid #b9c4bc;border-radius:10px;background:#fff;min-height:48px;color:var(--ink)}
+input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left;line-height:1.2}
+input::-webkit-date-and-time-value{text-align:left}
 input:focus,select:focus{outline:3px solid #f2b70555;border-color:var(--g2)}
 button.primary{width:100%;margin-top:20px;padding:15px;border:0;border-radius:12px;background:var(--g2);color:#fff;font-weight:700;font-size:17px;box-shadow:0 2px 0 var(--g)}
 button.primary:active{transform:translateY(1px);box-shadow:none}
