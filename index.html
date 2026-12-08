@@ -217,13 +217,33 @@ dialog::backdrop{background:#0a1d1088}
     </div>
     <div class="card">
       <h3 style="margin-top:0">People who can log in</h3>
-      <div class="mut">Admin can edit and sees the change log. Viewer can only look. Create the login itself in Supabase (Authentication &gt; Users), then add the email here.</div>
+      <div class="mut">Admin can edit and sees the change log. Viewer can only look. "Remove" takes their access away.</div>
       <div id="staffList"></div>
-      <div class="row keep2" style="margin-top:8px">
-        <div><input id="newStaff" type="email" placeholder="email"></div>
-        <div style="flex:0 0 120px"><select id="newRole"><option value="viewer">Viewer</option><option value="admin">Admin</option></select></div>
-        <div style="flex:0 0 auto"><button class="sm" id="addStaff">Add</button></div>
-      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Add a person (or reset a password)</h3>
+      <div class="mut">Fill this in and tap the button. They can log in right away with this email and password. Use it again with the same email to give someone a new password.</div>
+      <label>Email</label><input id="newStaff" type="email" autocomplete="off" placeholder="name@centrasota.com">
+      <label>Password (at least 8 characters)</label><input id="newPass" type="text" autocomplete="off" placeholder="Pick one and tell them">
+      <label>Can they edit?</label>
+      <select id="newRole"><option value="viewer">Viewer: can look, cannot change anything</option><option value="admin">Admin: can edit, see the change log, and add people</option></select>
+      <button class="primary" id="addStaff" type="button">Add this person</button>
+      <div class="msg" id="addMsg"></div>
+    </div>
+  </div>
+
+  <div id="tabHelp" class="hide">
+    <div class="card">
+      <h3 style="margin-top:0">Add a driver</h3>
+      <p>Settings tab, "Drivers" box, type the name, tap Add. They show up in the fill-up form right away. A driver does not need a login to log a fill-up.</p>
+      <h3>Add a location</h3>
+      <p>Settings tab, "Locations" box, type the place, tap Add.</p>
+      <h3>Stop showing a driver or location</h3>
+      <p>Settings tab, tap Hide next to the name. Old fill-ups keep their name. Tap Show to bring it back.</p>
+      <h3>Give someone a login to see the reports</h3>
+      <p>Settings tab, "Add a person". Type their email and a password, pick Viewer, tap Add this person. Then tell them the password. To change a password later, do the same thing with the same email.</p>
+      <h3>Fix a wrong fill-up</h3>
+      <p>Fill-ups tab, tap Edit next to the row. You can change it or delete it. The Change log tab keeps a record of who did what.</p>
     </div>
   </div>
 </section>
@@ -325,12 +345,12 @@ async function applySession(session){
 let tab = 'fill';
 function buildTabs(){
   const t = [['fill','Fill-ups'],['sum','Summary']];
-  if (role==='admin') t.push(['log','Change log'],['set','Settings']);
+  if (role==='admin') t.push(['log','Change log'],['set','Settings'],['help','How to']);
   $('tabs').innerHTML = t.map(([k,l])=>`<button data-k="${k}" class="${k===tab?'on':''}">${l}</button>`).join('');
   $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab=b.dataset.k; buildTabs(); renderTab(); });
 }
 function renderTab(){
-  for (const [k,id] of [['fill','tabFill'],['sum','tabSum'],['log','tabLog'],['set','tabSet']]) $(id).classList.toggle('hide', k!==tab);
+  for (const [k,id] of [['fill','tabFill'],['sum','tabSum'],['log','tabLog'],['set','tabSet'],['help','tabHelp']]) $(id).classList.toggle('hide', k!==tab);
   if (tab==='fill') renderFill(); if (tab==='sum') renderSum(); if (tab==='log') loadLog(); if (tab==='set') renderSet();
 }
 async function startStaff(){
@@ -453,9 +473,16 @@ const addName = (kind, inputId) => async () => {
 };
 $('addDriver').onclick = addName('driver','newDriver'); $('addLoc').onclick = addName('location','newLoc');
 $('addStaff').onclick = async () => {
-  const v = $('newStaff').value.trim().toLowerCase(); if (!v) return;
-  const { error } = await sb.from('staff').insert({email:v, role:$('newRole').value}); if (error) return alert(error.message);
-  $('newStaff').value=''; renderSet();
+  const em = $('newStaff').value.trim().toLowerCase(), pw = $('newPass').value;
+  if (!em || !pw) return msg($('addMsg'), 'Type an email and a password first.', false);
+  $('addStaff').disabled = true; msg($('addMsg'), 'Working…', true);
+  const { data, error } = await sb.functions.invoke('add-login', { body: { email: em, password: pw, role: $('newRole').value } });
+  $('addStaff').disabled = false;
+  let err = data?.error;
+  if (!err && error) { try { err = (await error.context.json()).error; } catch (_) {} err = err || error.message; }
+  if (err) return msg($('addMsg'), 'Not saved: ' + err, false);
+  msg($('addMsg'), `Done: ${data.email} (${data.role}), ${data.action}. Tell them the password.`, true);
+  $('newStaff').value = ''; $('newPass').value = ''; renderSet();
 };
 
 /* ---------- start ---------- */
