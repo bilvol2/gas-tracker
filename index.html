@@ -182,7 +182,7 @@ dialog::backdrop{background:#0a1d1088}
   <div id="tabFill">
     <div class="card">
       <div class="row keep2">
-        <div class="m100"><label style="margin-top:0">Month</label><input type="month" id="fillMonth"></div>
+        <div class="m100"><label style="margin-top:0">Month</label><select id="fillMonth"></select></div>
         <div><label>Driver</label><select id="fillDriver"></select></div>
         <div><label>Location</label><select id="fillLoc"></select></div>
       </div>
@@ -193,7 +193,7 @@ dialog::backdrop{background:#0a1d1088}
 
   <div id="tabSum" class="hide">
     <div class="card"><div class="row keep2">
-      <div><label style="margin-top:0">Month</label><input type="month" id="sumMonth"></div>
+      <div><label style="margin-top:0">Month</label><select id="sumMonth"></select></div>
       <div><label style="margin-top:0">Year</label><input type="number" id="sumYear" min="2020" max="2100" inputmode="numeric"></div>
     </div></div>
     <div class="stats" id="stats"></div>
@@ -338,6 +338,9 @@ async function startStaff(){
   await loadLists();
   await loadFills();
   const m = today().slice(0,7);
+  const mo = []; { const d0 = new Date(); d0.setDate(1); for (let i=0;i<30;i++){ const d = new Date(d0.getFullYear(), d0.getMonth()-i, 1); mo.push([`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`, d.toLocaleString([], {month:'long',year:'numeric'})]); } }
+  $('fillMonth').innerHTML = '<option value="">All months</option>' + mo.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+  $('sumMonth').innerHTML = mo.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
   $('fillMonth').value = m; $('sumMonth').value = m; $('sumYear').value = m.slice(0,4);
   tab='fill'; buildTabs(); renderTab();
 }
