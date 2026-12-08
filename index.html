@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gas Tracker">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Gas Tracker</title>
+<style>
+:root{--g:#14532d;--g2:#166534;--bg:#f4f6f4;--card:#fff;--line:#d7ddd8;--mut:#5b665f;--bad:#b91c1c;--ok:#15803d}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:#16201a;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--g);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+header h1{font-size:19px;margin:0}
+header button{background:transparent;color:#fff;border:1px solid #ffffff88;border-radius:8px;padding:6px 10px;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+label small{font-weight:400;color:var(--mut)}
+input,select,button,textarea{font:inherit}
+input,select{width:100%;padding:13px 12px;border:1px solid #aab5ad;border-radius:10px;background:#fff;min-height:48px}
+button.primary{width:100%;margin-top:16px;padding:15px;border:0;border-radius:12px;background:var(--g2);color:#fff;font-weight:700;font-size:18px}
+button.primary:disabled{opacity:.5}
+button.link{background:none;border:0;color:var(--g2);text-decoration:underline;padding:6px;font-size:15px}
+button.sm{padding:7px 12px;border-radius:8px;border:1px solid #aab5ad;background:#fff;font-size:14px}
+button.danger{color:var(--bad);border-color:#e6b4b4}
+.msg{margin-top:12px;padding:12px;border-radius:10px;display:none;font-weight:600}
+.msg.ok{display:block;background:#dcfce7;color:#14532d}
+.msg.err{display:block;background:#fee2e2;color:var(--bad)}
+nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+nav button{flex:0 0 auto;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:15px}
+nav button.on{background:var(--g2);color:#fff;border-color:var(--g2)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>div{flex:1 1 140px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid #e6ebe7;text-align:left;vertical-align:top}
+th{background:#eef3ef;position:sticky;top:0;font-size:13px}
+td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;background:#eef3ef;font-size:12px;color:var(--mut)}
+.warn{background:#fef9c3}
+.mut{color:var(--mut);font-size:14px}
+dialog{border:0;border-radius:14px;padding:16px;width:min(94vw,440px)}
+dialog::backdrop{background:#0006}
+.diff{font-size:13px;color:#334}
+.diff b{color:#000}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>⛽ Gas Tracker</h1>
+  <div><button id="authBtn">Staff login</button></div>
+</header>
+<main>
+
+<!-- DRIVER FORM (no login) -->
+<section id="viewForm">
+  <div class="card">
+    <h2 style="margin:0 0 4px;font-size:18px">Log a fill-up</h2>
+    <div class="mut">Drivers: no login needed.</div>
+    <form id="f" autocomplete="off">
+      <label>Date</label>
+      <input type="date" id="fDate" required>
+      <label>Driver</label>
+      <select id="fDriver" required></select>
+      <label>Location</label>
+      <select id="fLoc" required></select>
+      <label>Gallons</label>
+      <input type="number" id="fGal" inputmode="decimal" step="0.1" min="0.1" max="499" required>
+      <label>Mileage <small>(odometer reading, optional)</small></label>
+      <input type="number" id="fMi" inputmode="numeric" step="1" min="1">
+      <label>Truck <small>(optional)</small></label>
+      <input type="text" id="fTruck" maxlength="40" placeholder="81-5">
+      <button class="primary" id="fSave" type="submit">Save fill-up</button>
+      <div class="msg" id="fMsg"></div>
+    </form>
+  </div>
+</section>
+
+<!-- LOGIN -->
+<section id="viewLogin" class="hide">
+  <div class="card">
+    <h2 style="margin:0 0 4px;font-size:18px">Staff login</h2>
+    <form id="lf">
+      <label>Email</label>
+      <input type="email" id="lEmail" autocomplete="username" required>
+      <label>Password</label>
+      <input type="password" id="lPass" autocomplete="current-password" required>
+      <button class="primary" type="submit">Log in</button>
+      <div class="msg" id="lMsg"></div>
+    </form>
+    <p><button class="link" id="backToForm">← Back to the fill-up form</button></p>
+  </div>
+</section>
+
+<!-- STAFF -->
+<section id="viewStaff" class="hide">
+  <nav id="tabs"></nav>
+
+  <div id="tabFill">
+    <div class="card">
+      <div class="row">
+        <div><label>Month</label><input type="month" id="fillMonth"></div>
+        <div><label>Driver</label><select id="fillDriver"></select></div>
+        <div><label>Location</label><select id="fillLoc"></select></div>
+      </div>
+      <div class="mut" id="fillCount" style="margin-top:8px"></div>
+    </div>
+    <div class="card scroll"><table id="fillTable"></table></div>
+  </div>
+
+  <div id="tabSum" class="hide">
+    <div class="card"><div class="row">
+      <div><label>Month</label><input type="month" id="sumMonth"></div>
+      <div><label>Year</label><input type="number" id="sumYear" min="2020" max="2100"></div>
+    </div></div>
+    <div class="card scroll"><h3 style="margin-top:0">By driver</h3><table id="sumDriver"></table></div>
+    <div class="card scroll"><h3 style="margin-top:0">By location</h3><table id="sumLoc"></table></div>
+    <div class="card scroll"><h3 style="margin-top:0">Year by month <span class="mut" id="yrLabel"></span></h3><table id="sumYear2"></table></div>
+  </div>
+
+  <div id="tabLog" class="hide">
+    <div class="card scroll"><div class="mut" style="margin-bottom:8px">Every add, edit and delete: who, when, what changed. Newest first.</div><table id="logTable"></table></div>
+  </div>
+
+  <div id="tabSet" class="hide">
+    <div class="card">
+      <h3 style="margin-top:0">Drivers</h3><div id="listDrivers"></div>
+      <div class="row" style="margin-top:8px"><div><input id="newDriver" placeholder="Add a driver"></div><div style="flex:0 0 auto"><button class="sm" id="addDriver">Add</button></div></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Locations</h3><div id="listLocs"></div>
+      <div class="row" style="margin-top:8px"><div><input id="newLoc" placeholder="Add a location"></div><div style="flex:0 0 auto"><button class="sm" id="addLoc">Add</button></div></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">People who can log in</h3>
+      <div class="mut">Admin can edit and sees the change log. Viewer can only look. Create the login itself in Supabase (Authentication &gt; Users), then add the email here.</div>
+      <div id="staffList"></div>
+      <div class="row" style="margin-top:8px">
+        <div><input id="newStaff" type="email" placeholder="email"></div>
+        <div style="flex:0 0 120px"><select id="newRole"><option value="viewer">Viewer</option><option value="admin">Admin</option></select></div>
+        <div style="flex:0 0 auto"><button class="sm" id="addStaff">Add</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="dlg">
+  <form id="ef" method="dialog">
+    <h3 style="margin-top:0">Edit fill-up</h3>
+    <label>Date</label><input type="date" id="eDate">
+    <label>Driver</label><select id="eDriver"></select>
+    <label>Location</label><select id="eLoc"></select>
+    <label>Gallons</label><input type="number" id="eGal" inputmode="decimal" step="0.1" min="0.1" required>
+    <label>Mileage</label><input type="number" id="eMi" inputmode="numeric" step="1" min="1">
+    <label>Truck</label><input type="text" id="eTruck" maxlength="40">
+    <div class="msg" id="eMsg"></div>
+    <div class="row" style="margin-top:14px">
+      <div><button type="button" class="sm danger" id="eDel" style="width:100%;min-height:46px">Delete</button></div>
+      <div><button type="button" class="sm" id="eCancel" style="width:100%;min-height:46px">Cancel</button></div>
+      <div><button type="submit" class="primary" style="margin:0;font-size:16px;padding:12px" id="eSave">Save</button></div>
+    </div>
+  </form>
+</dialog>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
+
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtDate = s => { if(!s) return '—'; const [y,m,d]=s.split('-'); return `${+m}/${+d}/${y}`; };
+const fmtTime = t => new Date(t).toLocaleString([], {month:'numeric',day:'numeric',year:'2-digit',hour:'numeric',minute:'2-digit'});
+const n1 = x => (+x).toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1});
+
+let role = null, email = null, fills = [], drivers = [], locs = [], allLists = [];
+
+function show(id){ for (const v of ['viewForm','viewLogin','viewStaff']) $(v).classList.toggle('hide', v!==id); }
+function msg(el, text, ok){ el.className = 'msg ' + (ok?'ok':'err'); el.textContent = text; }
+function opts(sel, arr, first){ sel.innerHTML = (first!==undefined?`<option value="">${esc(first)}</option>`:'') + arr.map(x=>`<option>${esc(x)}</option>`).join(''); }
+
+/* ---------- lists ---------- */
+async function loadLists(){
+  const { data, error } = await sb.from('lists').select('*').order('name');
+  if (error) { console.error(error); return; }
+  allLists = data;
+  drivers = data.filter(r=>r.kind==='driver' && r.active).map(r=>r.name);
+  locs = data.filter(r=>r.kind==='location' && r.active).map(r=>r.name);
+  opts($('fDriver'), drivers, 'Choose driver…'); opts($('fLoc'), locs, 'Choose location…');
+  opts($('eDriver'), drivers); opts($('eLoc'), locs);
+  opts($('fillDriver'), drivers, 'All drivers'); opts($('fillLoc'), locs, 'All locations');
+}
+
+/* ---------- driver form ---------- */
+$('fDate').value = today();
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('fSave').disabled = true; $('fMsg').className = 'msg';
+  const row = {
+    fill_date: $('fDate').value || null, driver: $('fDriver').value, location: $('fLoc').value,
+    gallons: parseFloat($('fGal').value),
+    mileage: $('fMi').value ? parseInt($('fMi').value,10) : null,
+    truck: $('fTruck').value.trim() || null
+  };
+  const { error } = await sb.from('fillups').insert(row);
+  $('fSave').disabled = false;
+  if (error) return msg($('fMsg'), 'Not saved: ' + error.message, false);
+  msg($('fMsg'), `Saved: ${row.driver}, ${row.location}, ${row.gallons} gal`, true);
+  $('fGal').value=''; $('fMi').value=''; $('fDate').value = today();
+});
+
+/* ---------- auth ---------- */
+$('authBtn').addEventListener('click', async () => {
+  if (email) { await sb.auth.signOut(); return; }
+  show('viewLogin');
+});
+$('backToForm').addEventListener('click', () => show('viewForm'));
+$('lf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const { error } = await sb.auth.signInWithPassword({ email: $('lEmail').value.trim(), password: $('lPass').value });
+  if (error) return msg($('lMsg'), 'Login failed: ' + error.message, false);
+  $('lPass').value = '';
+});
+sb.auth.onAuthStateChange((_ev, session) => { setTimeout(() => applySession(session), 0); });
+
+async function applySession(session){
+  email = session?.user?.email ?? null; role = null;
+  $('authBtn').textContent = email ? 'Log out' : 'Staff login';
+  if (!email) { show('viewForm'); return; }
+  const { data } = await sb.from('staff').select('role').ilike('email', email).maybeSingle();
+  role = data?.role ?? null;
+  if (!role) { show('viewLogin'); msg($('lMsg'), `${email} is logged in but is not on the staff list yet. Ask Sam or Bill to add it.`, false); return; }
+  await startStaff();
+}
+
+/* ---------- staff ---------- */
+let tab = 'fill';
+function buildTabs(){
+  const t = [['fill','Fill-ups'],['sum','Summary']];
+  if (role==='admin') t.push(['log','Change log'],['set','Settings']);
+  $('tabs').innerHTML = t.map(([k,l])=>`<button data-k="${k}" class="${k===tab?'on':''}">${l}</button>`).join('');
+  $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab=b.dataset.k; buildTabs(); renderTab(); });
+}
+function renderTab(){
+  for (const [k,id] of [['fill','tabFill'],['sum','tabSum'],['log','tabLog'],['set','tabSet']]) $(id).classList.toggle('hide', k!==tab);
+  if (tab==='fill') renderFill(); if (tab==='sum') renderSum(); if (tab==='log') loadLog(); if (tab==='set') renderSet();
+}
+async function startStaff(){
+  show('viewStaff');
+  await loadLists();
+  await loadFills();
+  const m = today().slice(0,7);
+  $('fillMonth').value = m; $('sumMonth').value = m; $('sumYear').value = m.slice(0,4);
+  tab='fill'; buildTabs(); renderTab();
+}
+async function loadFills(){
+  const { data, error } = await sb.from('fillups').select('*').order('fill_date',{ascending:false,nullsFirst:true}).order('id',{ascending:false});
+  if (error) { console.error(error); return; }
+  fills = data;
+}
+
+function renderFill(){
+  const m = $('fillMonth').value, d = $('fillDriver').value, l = $('fillLoc').value;
+  const rows = fills.filter(r => (!m || (r.fill_date||'').startsWith(m) || (!r.fill_date && false)) && (!d || r.driver===d) && (!l || r.location===l));
+  const undated = fills.filter(r=>!r.fill_date && (!d||r.driver===d) && (!l||r.location===l));
+  const all = m ? rows.concat(undated) : fills.filter(r=>(!d||r.driver===d)&&(!l||r.location===l));
+  const tot = all.reduce((s,r)=>s+ +r.gallons,0);
+  $('fillCount').textContent = `${all.length} fill-ups, ${n1(tot)} gallons` + (undated.length && m ? ` (includes ${undated.length} with no date)` : '');
+  $('fillTable').innerHTML = `<tr><th>Date</th><th>Driver</th><th>Location</th><th class="n">Gal</th><th class="n">Mileage</th><th>Truck</th><th>Entered by</th>${role==='admin'?'<th></th>':''}</tr>` +
+    all.map(r=>`<tr class="${r.fill_date?'':'warn'}"><td>${fmtDate(r.fill_date)}</td><td>${esc(r.driver)}</td><td>${esc(r.location)}</td><td class="n">${n1(r.gallons)}</td><td class="n">${r.mileage??''}</td><td>${esc(r.truck)}</td><td><span class="tag">${esc(r.entered_by)}</span></td>${role==='admin'?`<td><button class="sm" data-id="${r.id}">Edit</button></td>`:''}</tr>`).join('') || '<tr><td colspan="8" class="mut">Nothing for this filter.</td></tr>';
+  $('fillTable').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => openEdit(+b.dataset.id));
+}
+['fillMonth','fillDriver','fillLoc'].forEach(id => $(id).addEventListener('change', renderFill));
+['sumMonth','sumYear'].forEach(id => $(id).addEventListener('change', renderSum));
+
+function renderSum(){
+  const m = $('sumMonth').value, y = $('sumYear').value;
+  const inM = fills.filter(r=>r.fill_date && r.fill_date.startsWith(m));
+  const block = (names, key) => {
+    let g=0, c=0;
+    const body = names.map(n=>{ const rs=inM.filter(r=>r[key]===n); const gal=rs.reduce((s,r)=>s+ +r.gallons,0); g+=gal; c+=rs.length; return `<tr><td>${esc(n)}</td><td class="n">${rs.length}</td><td class="n">${n1(gal)}</td></tr>`; }).join('');
+    return `<tr><th>${key==='driver'?'Driver':'Location'}</th><th class="n">Fill-ups</th><th class="n">Gallons</th></tr>${body}<tr><th>Total</th><th class="n">${c}</th><th class="n">${n1(g)}</th></tr>`;
+  };
+  $('sumDriver').innerHTML = block(drivers,'driver');
+  $('sumLoc').innerHTML = block(locs,'location');
+  $('yrLabel').textContent = y;
+  const head = `<tr><th>Month</th>${locs.map(l=>`<th class="n">${esc(l)}</th>`).join('')}<th class="n">Total gal</th></tr>`;
+  let tot = 0; const per = locs.map(()=>0);
+  const body = MON.map((mn,i)=>{
+    const ym = `${y}-${String(i+1).padStart(2,'0')}`;
+    const rs = fills.filter(r=>r.fill_date && r.fill_date.startsWith(ym));
+    const cells = locs.map((l,j)=>{ const g=rs.filter(r=>r.location===l).reduce((s,r)=>s+ +r.gallons,0); per[j]+=g; return `<td class="n">${g?n1(g):''}</td>`; });
+    const t = rs.reduce((s,r)=>s+ +r.gallons,0); tot+=t;
+    return `<tr><td>${mn}</td>${cells.join('')}<td class="n">${t?n1(t):''}</td></tr>`;
+  }).join('');
+  $('sumYear2').innerHTML = head + body + `<tr><th>Total</th>${per.map(p=>`<th class="n">${n1(p)}</th>`).join('')}<th class="n">${n1(tot)}</th></tr>`;
+}
+
+/* ---------- edit (admin) ---------- */
+let editing = null;
+function openEdit(id){
+  editing = fills.find(r=>r.id===id); if (!editing) return;
+  const r = editing;
+  $('eDate').value = r.fill_date||''; $('eDriver').value = r.driver; $('eLoc').value = r.location;
+  $('eGal').value = r.gallons; $('eMi').value = r.mileage??''; $('eTruck').value = r.truck||'';
+  $('eMsg').className='msg'; $('dlg').showModal();
+}
+$('eCancel').onclick = () => $('dlg').close();
+$('ef').addEventListener('submit', async e => {
+  e.preventDefault();
+  const upd = { fill_date: $('eDate').value||null, driver:$('eDriver').value, location:$('eLoc').value, gallons:parseFloat($('eGal').value), mileage:$('eMi').value?parseInt($('eMi').value,10):null, truck:$('eTruck').value.trim()||null };
+  const { error } = await sb.from('fillups').update(upd).eq('id', editing.id);
+  if (error) return msg($('eMsg'), error.message, false);
+  $('dlg').close(); await loadFills(); renderTab();
+});
+$('eDel').onclick = async () => {
+  if (!confirm('Delete this fill-up? It stays in the change log.')) return;
+  const { error } = await sb.from('fillups').delete().eq('id', editing.id);
+  if (error) return msg($('eMsg'), error.message, false);
+  $('dlg').close(); await loadFills(); renderTab();
+};
+
+/* ---------- change log ---------- */
+const FIELDS = {fill_date:'Date',driver:'Driver',location:'Location',gallons:'Gallons',mileage:'Mileage',truck:'Truck',price:'Price'};
+function describe(a){
+  const o=a.old_row, n=a.new_row;
+  if (a.action==='added') return `${esc(n.driver)}, ${esc(n.location)}, ${n.gallons} gal, ${fmtDate(n.fill_date)}`;
+  if (a.action==='deleted') return `was: ${esc(o.driver)}, ${esc(o.location)}, ${o.gallons} gal, ${fmtDate(o.fill_date)}`;
+  return Object.keys(FIELDS).filter(k=>String(o[k]??'')!==String(n[k]??'')).map(k=>`<b>${FIELDS[k]}</b>: ${esc(o[k]??'(blank)')} → ${esc(n[k]??'(blank)')}`).join('<br>') || '(no field changed)';
+}
+async function loadLog(){
+  const { data, error } = await sb.from('audit_log').select('*').order('at',{ascending:false}).limit(300);
+  if (error) { $('logTable').innerHTML = `<tr><td>${esc(error.message)}</td></tr>`; return; }
+  $('logTable').innerHTML = '<tr><th>When</th><th>Who</th><th>What</th><th>Details</th></tr>' +
+    data.map(a=>`<tr><td>${fmtTime(a.at)}</td><td>${esc(a.who)}</td><td>${esc(a.action)} #${a.fillup_id}</td><td class="diff">${describe(a)}</td></tr>`).join('');
+}
+
+/* ---------- settings (admin) ---------- */
+async function renderSet(){
+  await loadLists();
+  const li = (r)=>`<div class="row" style="margin:4px 0"><div style="flex:1">${esc(r.name)} ${r.active?'':'<span class="tag">hidden</span>'}</div><div style="flex:0 0 auto"><button class="sm" data-t="${r.id}" data-a="${r.active}">${r.active?'Hide':'Show'}</button></div></div>`;
+  $('listDrivers').innerHTML = allLists.filter(r=>r.kind==='driver').map(li).join('');
+  $('listLocs').innerHTML = allLists.filter(r=>r.kind==='location').map(li).join('');
+  document.querySelectorAll('[data-t]').forEach(b => b.onclick = async () => {
+    await sb.from('lists').update({active: b.dataset.a!=='true'}).eq('id', +b.dataset.t); renderSet();
+  });
+  const { data } = await sb.from('staff').select('*').order('email');
+  $('staffList').innerHTML = (data||[]).map(s=>`<div class="row" style="margin:4px 0"><div style="flex:1">${esc(s.email)} <span class="tag">${esc(s.role)}</span></div><div style="flex:0 0 auto"><button class="sm danger" data-s="${esc(s.email)}">Remove</button></div></div>`).join('');
+  document.querySelectorAll('[data-s]').forEach(b => b.onclick = async () => {
+    if (b.dataset.s.toLowerCase()===email.toLowerCase()) return alert("You can't remove yourself.");
+    await sb.from('staff').delete().eq('email', b.dataset.s); renderSet();
+  });
+}
+const addName = (kind, inputId) => async () => {
+  const v = $(inputId).value.trim(); if (!v) return;
+  const { error } = await sb.from('lists').insert({kind, name:v}); if (error) return alert(error.message);
+  $(inputId).value=''; renderSet();
+};
+$('addDriver').onclick = addName('driver','newDriver'); $('addLoc').onclick = addName('location','newLoc');
+$('addStaff').onclick = async () => {
+  const v = $('newStaff').value.trim().toLowerCase(); if (!v) return;
+  const { error } = await sb.from('staff').insert({email:v, role:$('newRole').value}); if (error) return alert(error.message);
+  $('newStaff').value=''; renderSet();
+};
+
+/* ---------- start ---------- */
+await loadLists();
+</script>
+</body>
+</html>
