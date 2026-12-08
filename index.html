@@ -3,66 +3,94 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14532d">
+<meta name="theme-color" content="#17492a">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Gas Tracker">
+<meta name="apple-mobile-web-app-title" content="Fuel Log">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg">
-<link rel="apple-touch-icon" href="icon.svg">
-<title>Gas Tracker</title>
+<link rel="icon" href="img/centrasota-favicon.png">
+<link rel="apple-touch-icon" href="img/centrasota-favicon.png">
+<title>Centra Sota Fuel Log</title>
 <style>
-:root{--g:#14532d;--g2:#166534;--bg:#f4f6f4;--card:#fff;--line:#d7ddd8;--mut:#5b665f;--bad:#b91c1c;--ok:#15803d}
+:root{--g:#17492a;--g2:#1f6b38;--gold:#f2b705;--bg:#f3f5f3;--card:#fff;--line:#dde3de;--ink:#17231b;--mut:#5f6c64;--bad:#b42318;--ok:#146c2e;--shadow:0 1px 2px rgba(16,40,24,.06),0 4px 14px rgba(16,40,24,.06)}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.4 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:#16201a;padding-bottom:env(safe-area-inset-bottom)}
-header{background:var(--g);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-header h1{font-size:19px;margin:0}
-header button{background:transparent;color:#fff;border:1px solid #ffffff88;border-radius:8px;padding:6px 10px;font-size:14px}
-main{max-width:980px;margin:0 auto;padding:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
-label{display:block;font-weight:600;margin:12px 0 4px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:env(safe-area-inset-bottom);min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--g);color:#fff;border-bottom:4px solid var(--gold);padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top))}
+.bar{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand img{height:42px;width:auto;display:block}
+.brand .sep{width:1px;height:30px;background:#ffffff40}
+.brand .ttl{font-size:15px;font-weight:600;letter-spacing:.2px;line-height:1.15}
+.brand .ttl small{display:block;font-weight:400;font-size:12px;opacity:.75}
+header button{background:transparent;color:#fff;border:1px solid #ffffff66;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:600;white-space:nowrap}
+header button:hover{background:#ffffff1a}
+main{flex:1;width:100%;max-width:1000px;margin:0 auto;padding:18px 14px 28px}
+footer{text-align:center;color:var(--mut);font-size:12.5px;padding:14px 16px 22px}
+h2.pt{margin:2px 0 2px;font-size:22px;letter-spacing:-.2px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 10px;font-size:16px;letter-spacing:.1px}
+.narrow{max-width:520px;margin-left:auto;margin-right:auto}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 5px;color:#26352b}
 label small{font-weight:400;color:var(--mut)}
 input,select,button,textarea{font:inherit}
-input,select{width:100%;padding:13px 12px;border:1px solid #aab5ad;border-radius:10px;background:#fff;min-height:48px}
-button.primary{width:100%;margin-top:16px;padding:15px;border:0;border-radius:12px;background:var(--g2);color:#fff;font-weight:700;font-size:18px}
-button.primary:disabled{opacity:.5}
-button.link{background:none;border:0;color:var(--g2);text-decoration:underline;padding:6px;font-size:15px}
-button.sm{padding:7px 12px;border-radius:8px;border:1px solid #aab5ad;background:#fff;font-size:14px}
-button.danger{color:var(--bad);border-color:#e6b4b4}
-.msg{margin-top:12px;padding:12px;border-radius:10px;display:none;font-weight:600}
-.msg.ok{display:block;background:#dcfce7;color:#14532d}
-.msg.err{display:block;background:#fee2e2;color:var(--bad)}
-nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
-nav button{flex:0 0 auto;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:15px}
-nav button.on{background:var(--g2);color:#fff;border-color:var(--g2)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
-.row>div{flex:1 1 140px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:8px 6px;border-bottom:1px solid #e6ebe7;text-align:left;vertical-align:top}
-th{background:#eef3ef;position:sticky;top:0;font-size:13px}
-td.n,th.n{text-align:right;white-space:nowrap}
-.scroll{overflow-x:auto}
-.tag{display:inline-block;padding:2px 8px;border-radius:999px;background:#eef3ef;font-size:12px;color:var(--mut)}
-.warn{background:#fef9c3}
+input,select{width:100%;padding:12px 13px;border:1px solid #b9c4bc;border-radius:10px;background:#fff;min-height:48px;color:var(--ink)}
+input:focus,select:focus{outline:3px solid #f2b70555;border-color:var(--g2)}
+button.primary{width:100%;margin-top:20px;padding:15px;border:0;border-radius:12px;background:var(--g2);color:#fff;font-weight:700;font-size:17px;box-shadow:0 2px 0 var(--g)}
+button.primary:active{transform:translateY(1px);box-shadow:none}
+button.primary:disabled{opacity:.55}
+button.link{background:none;border:0;color:var(--g2);text-decoration:underline;padding:6px 0;font-size:15px}
+button.sm{padding:8px 13px;border-radius:8px;border:1px solid #b9c4bc;background:#fff;font-size:14px;font-weight:600;color:var(--ink)}
+button.sm:hover{background:#f1f5f2}
+button.danger{color:var(--bad);border-color:#efc2bd}
+.msg{margin-top:14px;padding:12px 14px;border-radius:10px;display:none;font-weight:600;font-size:15px}
+.msg.ok{display:block;background:#e3f4e8;color:var(--ok);border:1px solid #bfe3c9}
+.msg.err{display:block;background:#fdeceb;color:var(--bad);border:1px solid #f4c7c3}
+nav{display:flex;gap:4px;overflow-x:auto;margin-bottom:16px;border-bottom:1px solid var(--line)}
+nav button{flex:0 0 auto;padding:11px 16px;border:0;border-bottom:3px solid transparent;background:none;font-size:15px;font-weight:600;color:var(--mut);margin-bottom:-1px}
+nav button.on{color:var(--g);border-bottom-color:var(--gold)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.row>div{flex:1 1 150px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);border-top:3px solid var(--gold)}
+.stat .v{font-size:26px;font-weight:700;letter-spacing:-.5px;color:var(--g)}
+.stat .l{font-size:12.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{padding:10px 8px;border-bottom:1px solid #e8ede9;text-align:left;vertical-align:top}
+th{background:#f0f4f1;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#4a5a50;font-weight:700;position:sticky;top:0}
+tr:nth-child(even) td{background:#fafcfa}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot th,tr.tot td{background:#e8f0ea;color:var(--g);font-size:13.5px;text-transform:none;letter-spacing:0}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;background:#eaf0ec;font-size:12px;color:#46564c}
+.warn td{background:#fff7d6!important}
 .mut{color:var(--mut);font-size:14px}
-dialog{border:0;border-radius:14px;padding:16px;width:min(94vw,440px)}
-dialog::backdrop{background:#0006}
-.diff{font-size:13px;color:#334}
+dialog{border:0;border-radius:16px;padding:20px;width:min(94vw,460px);box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#0a1d1088}
+.diff{font-size:13px;color:#2f4036}
 .diff b{color:#000}
 .hide{display:none!important}
+@media (max-width:520px){.brand .sep,.brand .ttl small{display:none}.brand img{height:36px}.card{padding:16px}}
 </style>
 </head>
 <body>
 <header>
-  <h1>⛽ Gas Tracker</h1>
-  <div><button id="authBtn">Staff login</button></div>
+  <div class="bar">
+    <div class="brand">
+      <img src="img/centrasota-logo-reverse.png" alt="Centra Sota Cooperative">
+      <div class="sep"></div>
+      <div class="ttl">Fuel Log<small>Fill-up tracking</small></div>
+    </div>
+    <button id="authBtn">Staff login</button>
+  </div>
 </header>
 <main>
 
 <!-- DRIVER FORM (no login) -->
 <section id="viewForm">
-  <div class="card">
-    <h2 style="margin:0 0 4px;font-size:18px">Log a fill-up</h2>
-    <div class="mut">Drivers: no login needed.</div>
+  <div class="card narrow">
+    <h2 class="pt">Log a fill-up</h2>
+    <p class="sub">Drivers: no login needed. Takes about 20 seconds.</p>
     <form id="f" autocomplete="off">
       <label>Date</label>
       <input type="date" id="fDate" required>
@@ -84,8 +112,9 @@ dialog::backdrop{background:#0006}
 
 <!-- LOGIN -->
 <section id="viewLogin" class="hide">
-  <div class="card">
-    <h2 style="margin:0 0 4px;font-size:18px">Staff login</h2>
+  <div class="card narrow">
+    <h2 class="pt">Staff login</h2>
+    <p class="sub">For Centra Sota staff who review the fuel log.</p>
     <form id="lf">
       <label>Email</label>
       <input type="email" id="lEmail" autocomplete="username" required>
@@ -115,6 +144,7 @@ dialog::backdrop{background:#0006}
   </div>
 
   <div id="tabSum" class="hide">
+    <div class="stats" id="stats"></div>
     <div class="card"><div class="row">
       <div><label>Month</label><input type="month" id="sumMonth"></div>
       <div><label>Year</label><input type="number" id="sumYear" min="2020" max="2100"></div>
@@ -150,6 +180,7 @@ dialog::backdrop{background:#0006}
   </div>
 </section>
 </main>
+<footer>Centra Sota Cooperative · Fuel Log</footer>
 
 <dialog id="dlg">
   <form id="ef" method="dialog">
@@ -288,8 +319,12 @@ function renderSum(){
   const block = (names, key) => {
     let g=0, c=0;
     const body = names.map(n=>{ const rs=inM.filter(r=>r[key]===n); const gal=rs.reduce((s,r)=>s+ +r.gallons,0); g+=gal; c+=rs.length; return `<tr><td>${esc(n)}</td><td class="n">${rs.length}</td><td class="n">${n1(gal)}</td></tr>`; }).join('');
-    return `<tr><th>${key==='driver'?'Driver':'Location'}</th><th class="n">Fill-ups</th><th class="n">Gallons</th></tr>${body}<tr><th>Total</th><th class="n">${c}</th><th class="n">${n1(g)}</th></tr>`;
+    return `<tr><th>${key==='driver'?'Driver':'Location'}</th><th class="n">Fill-ups</th><th class="n">Gallons</th></tr>${body}<tr class="tot"><th>Total</th><th class="n">${c}</th><th class="n">${n1(g)}</th></tr>`;
   };
+  const mg = inM.reduce((a,r)=>a+ +r.gallons,0);
+  const mm = new Date(m+'-01T12:00:00');
+  const top = drivers.map(n=>[n,inM.filter(r=>r.driver===n).reduce((a,r)=>a+ +r.gallons,0)]).sort((a,b)=>b[1]-a[1])[0];
+  $('stats').innerHTML = [[isNaN(mm)?'':mm.toLocaleString([], {month:'long',year:'numeric'}),'Month shown'],[n1(mg),'Gallons'],[inM.length,'Fill-ups'],[inM.length?n1(mg/inM.length):'—','Avg gallons / fill-up'],[top&&top[1]?top[0].split(' ')[0]:'—','Most gallons']].map(([v,l])=>`<div class="stat"><div class="v">${esc(v)}</div><div class="l">${l}</div></div>`).join('');
   $('sumDriver').innerHTML = block(drivers,'driver');
   $('sumLoc').innerHTML = block(locs,'location');
   $('yrLabel').textContent = y;
@@ -302,7 +337,7 @@ function renderSum(){
     const t = rs.reduce((s,r)=>s+ +r.gallons,0); tot+=t;
     return `<tr><td>${mn}</td>${cells.join('')}<td class="n">${t?n1(t):''}</td></tr>`;
   }).join('');
-  $('sumYear2').innerHTML = head + body + `<tr><th>Total</th>${per.map(p=>`<th class="n">${n1(p)}</th>`).join('')}<th class="n">${n1(tot)}</th></tr>`;
+  $('sumYear2').innerHTML = head + body + `<tr class="tot"><th>Total</th>${per.map(p=>`<th class="n">${n1(p)}</th>`).join('')}<th class="n">${n1(tot)}</th></tr>`;
 }
 
 /* ---------- edit (admin) ---------- */
