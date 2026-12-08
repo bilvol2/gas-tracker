@@ -51,9 +51,9 @@ nav button{flex:0 0 auto;padding:11px 16px;border:0;border-bottom:3px solid tran
 nav button.on{color:var(--g);border-bottom-color:var(--gold)}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
 .row>div{flex:1 1 150px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);border-top:3px solid var(--gold)}
-.stat .v{font-size:26px;font-weight:700;letter-spacing:-.5px;color:var(--g)}
+.stat .v{font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.5px;color:var(--g)}
 .stat .l{font-size:12.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);font-weight:600}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
 th,td{padding:10px 8px;border-bottom:1px solid #e8ede9;text-align:left;vertical-align:top}
@@ -71,6 +71,52 @@ dialog::backdrop{background:#0a1d1088}
 .diff b{color:#000}
 .hide{display:none!important}
 @media (max-width:520px){.brand .sep,.brand .ttl small{display:none}.brand img{height:36px}.card{padding:16px}}
+
+.u{font-size:12px;font-weight:600;color:var(--mut)}
+.act{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;text-transform:capitalize;background:#e8f0ea;color:var(--g)}
+.act.deleted{background:#fdeceb;color:var(--bad)}
+.act.edited{background:#fff3cf;color:#7a5600}
+@media (max-width:640px){
+  main{padding:14px 10px 24px}
+  nav{gap:0}
+  nav button{flex:1 1 auto;padding:11px 8px;font-size:14px}
+  .card{padding:14px}
+  .scroll.cardwrap{overflow:visible;padding:4px 12px}
+  table.rt,table.rt tbody{display:block}
+  table.rt tr.hh{display:none}
+  table.rt tr{display:grid;gap:2px 12px;padding:12px 0;border-bottom:1px solid #e6ece8}
+  table.rt tr:last-child{border-bottom:0}
+  table.rt td{display:block;padding:0;border:0;background:none!important;min-width:0}
+  table.rt.fill tr{grid-template-columns:1fr auto;grid-template-areas:"d g" "who loc" "tk mi" "by ed"}
+  table.rt.fill td.d{grid-area:d;font-weight:700;font-size:15.5px}
+  table.rt.fill td.g{grid-area:g;font-weight:700;font-size:17px;color:var(--g)}
+  table.rt.fill td.who{grid-area:who}
+  table.rt.fill td.loc{grid-area:loc;text-align:right;color:var(--mut)}
+  table.rt.fill td.tk{grid-area:tk;color:var(--mut);font-size:13.5px}
+  table.rt.fill td.tk:not(:empty)::before{content:"Truck ";}
+  table.rt.fill td.mi{grid-area:mi;color:var(--mut);font-size:13.5px}
+  table.rt.fill td.mi:not(:empty)::after{content:" mi";}
+  table.rt.fill td.by{grid-area:by;align-self:center;margin-top:4px}
+  table.rt.fill td.ed{grid-area:ed;margin-top:4px}
+  table.rt.fill tr.warn{background:#fff7d6;margin:0 -12px;padding:12px;border-radius:8px}
+  table.rt.log tr{grid-template-columns:1fr auto;grid-template-areas:"wo wa" "wh wh" "dt dt"}
+  table.rt.log td.wo{grid-area:wo;font-weight:600;word-break:break-all}
+  table.rt.log td.wa{grid-area:wa;text-align:right;white-space:nowrap}
+  table.rt.log td.wh{grid-area:wh;color:var(--mut);font-size:13px}
+  table.rt.log td.dt{grid-area:dt;margin-top:4px}
+  #sumYear2 th,#sumYear2 td{padding:9px 4px;font-size:13px}
+  #sumYear2 th{white-space:normal;font-size:10.5px;line-height:1.2;vertical-align:bottom}
+  #sumYear2 tr.tot th{font-size:13px;text-transform:none}
+  #sumYear2 td:first-child,#sumYear2 th:first-child{padding-left:6px}
+  .stats{grid-template-columns:1fr 1fr;gap:10px}
+  .stat{padding:12px 14px}
+  .stat .v{font-size:22px}
+  button.sm{padding:6px 14px}
+  .row>div{flex:1 1 100%}
+  .row.keep2{align-items:start}
+  .row.keep2>.m100{flex-basis:100%}
+  .row.keep2>div{flex:1 1 130px}
+}
 </style>
 </head>
 <body>
@@ -133,45 +179,45 @@ dialog::backdrop{background:#0a1d1088}
 
   <div id="tabFill">
     <div class="card">
-      <div class="row">
-        <div><label>Month</label><input type="month" id="fillMonth"></div>
+      <div class="row keep2">
+        <div class="m100"><label style="margin-top:0">Month</label><input type="month" id="fillMonth"></div>
         <div><label>Driver</label><select id="fillDriver"></select></div>
         <div><label>Location</label><select id="fillLoc"></select></div>
       </div>
       <div class="mut" id="fillCount" style="margin-top:8px"></div>
     </div>
-    <div class="card scroll"><table id="fillTable"></table></div>
+    <div class="card scroll cardwrap"><table id="fillTable" class="rt fill"></table></div>
   </div>
 
   <div id="tabSum" class="hide">
-    <div class="stats" id="stats"></div>
-    <div class="card"><div class="row">
-      <div><label>Month</label><input type="month" id="sumMonth"></div>
-      <div><label>Year</label><input type="number" id="sumYear" min="2020" max="2100"></div>
+    <div class="card"><div class="row keep2">
+      <div><label style="margin-top:0">Month</label><input type="month" id="sumMonth"></div>
+      <div><label style="margin-top:0">Year</label><input type="number" id="sumYear" min="2020" max="2100" inputmode="numeric"></div>
     </div></div>
+    <div class="stats" id="stats"></div>
     <div class="card scroll"><h3 style="margin-top:0">By driver</h3><table id="sumDriver"></table></div>
     <div class="card scroll"><h3 style="margin-top:0">By location</h3><table id="sumLoc"></table></div>
     <div class="card scroll"><h3 style="margin-top:0">Year by month <span class="mut" id="yrLabel"></span></h3><table id="sumYear2"></table></div>
   </div>
 
   <div id="tabLog" class="hide">
-    <div class="card scroll"><div class="mut" style="margin-bottom:8px">Every add, edit and delete: who, when, what changed. Newest first.</div><table id="logTable"></table></div>
+    <div class="card scroll cardwrap"><div class="mut" style="margin:8px 0">Every add, edit and delete: who, when, what changed. Newest first.</div><table id="logTable" class="rt log"></table></div>
   </div>
 
   <div id="tabSet" class="hide">
     <div class="card">
       <h3 style="margin-top:0">Drivers</h3><div id="listDrivers"></div>
-      <div class="row" style="margin-top:8px"><div><input id="newDriver" placeholder="Add a driver"></div><div style="flex:0 0 auto"><button class="sm" id="addDriver">Add</button></div></div>
+      <div class="row keep2" style="margin-top:8px"><div><input id="newDriver" placeholder="Add a driver"></div><div style="flex:0 0 auto"><button class="sm" id="addDriver">Add</button></div></div>
     </div>
     <div class="card">
       <h3 style="margin-top:0">Locations</h3><div id="listLocs"></div>
-      <div class="row" style="margin-top:8px"><div><input id="newLoc" placeholder="Add a location"></div><div style="flex:0 0 auto"><button class="sm" id="addLoc">Add</button></div></div>
+      <div class="row keep2" style="margin-top:8px"><div><input id="newLoc" placeholder="Add a location"></div><div style="flex:0 0 auto"><button class="sm" id="addLoc">Add</button></div></div>
     </div>
     <div class="card">
       <h3 style="margin-top:0">People who can log in</h3>
       <div class="mut">Admin can edit and sees the change log. Viewer can only look. Create the login itself in Supabase (Authentication &gt; Users), then add the email here.</div>
       <div id="staffList"></div>
-      <div class="row" style="margin-top:8px">
+      <div class="row keep2" style="margin-top:8px">
         <div><input id="newStaff" type="email" placeholder="email"></div>
         <div style="flex:0 0 120px"><select id="newRole"><option value="viewer">Viewer</option><option value="admin">Admin</option></select></div>
         <div style="flex:0 0 auto"><button class="sm" id="addStaff">Add</button></div>
@@ -306,8 +352,8 @@ function renderFill(){
   const all = m ? rows.concat(undated) : fills.filter(r=>(!d||r.driver===d)&&(!l||r.location===l));
   const tot = all.reduce((s,r)=>s+ +r.gallons,0);
   $('fillCount').textContent = `${all.length} fill-ups, ${n1(tot)} gallons` + (undated.length && m ? ` (includes ${undated.length} with no date)` : '');
-  $('fillTable').innerHTML = `<tr><th>Date</th><th>Driver</th><th>Location</th><th class="n">Gal</th><th class="n">Mileage</th><th>Truck</th><th>Entered by</th>${role==='admin'?'<th></th>':''}</tr>` +
-    all.map(r=>`<tr class="${r.fill_date?'':'warn'}"><td>${fmtDate(r.fill_date)}</td><td>${esc(r.driver)}</td><td>${esc(r.location)}</td><td class="n">${n1(r.gallons)}</td><td class="n">${r.mileage??''}</td><td>${esc(r.truck)}</td><td><span class="tag">${esc(r.entered_by)}</span></td>${role==='admin'?`<td><button class="sm" data-id="${r.id}">Edit</button></td>`:''}</tr>`).join('') || '<tr><td colspan="8" class="mut">Nothing for this filter.</td></tr>';
+  $('fillTable').innerHTML = `<tr class="hh"><th>Date</th><th>Driver</th><th>Location</th><th class="n">Gallons</th><th class="n">Mileage</th><th>Truck</th><th>Entered by</th>${role==='admin'?'<th></th>':''}</tr>` +
+    all.map(r=>`<tr class="${r.fill_date?'':'warn'}"><td class="d">${r.fill_date?fmtDate(r.fill_date):'No date'}</td><td class="who">${esc(r.driver)}</td><td class="loc">${esc(r.location)}</td><td class="n g">${n1(r.gallons)} <span class="u">gal</span></td><td class="n mi">${r.mileage?r.mileage.toLocaleString():''}</td><td class="tk">${esc(r.truck)}</td><td class="by"><span class="tag">${esc(r.entered_by)}</span></td>${role==='admin'?`<td class="ed"><button class="sm" data-id="${r.id}">Edit</button></td>`:''}</tr>`).join('') || '<tr><td colspan="8" class="mut">Nothing for this filter.</td></tr>';
   $('fillTable').querySelectorAll('button[data-id]').forEach(b => b.onclick = () => openEdit(+b.dataset.id));
 }
 ['fillMonth','fillDriver','fillLoc'].forEach(id => $(id).addEventListener('change', renderFill));
@@ -324,7 +370,7 @@ function renderSum(){
   const mg = inM.reduce((a,r)=>a+ +r.gallons,0);
   const mm = new Date(m+'-01T12:00:00');
   const top = drivers.map(n=>[n,inM.filter(r=>r.driver===n).reduce((a,r)=>a+ +r.gallons,0)]).sort((a,b)=>b[1]-a[1])[0];
-  $('stats').innerHTML = [[isNaN(mm)?'':mm.toLocaleString([], {month:'long',year:'numeric'}),'Month shown'],[n1(mg),'Gallons'],[inM.length,'Fill-ups'],[inM.length?n1(mg/inM.length):'—','Avg gallons / fill-up'],[top&&top[1]?top[0].split(' ')[0]:'—','Most gallons']].map(([v,l])=>`<div class="stat"><div class="v">${esc(v)}</div><div class="l">${l}</div></div>`).join('');
+  $('stats').innerHTML = [[n1(mg),'Gallons'],[inM.length,'Fill-ups'],[inM.length?n1(mg/inM.length):'—','Avg per fill-up'],[top&&top[1]?top[0].split(' ')[0]:'—','Top driver']].map(([v,l])=>`<div class="stat"><div class="v">${esc(v)}</div><div class="l">${l}</div></div>`).join('');
   $('sumDriver').innerHTML = block(drivers,'driver');
   $('sumLoc').innerHTML = block(locs,'location');
   $('yrLabel').textContent = y;
@@ -375,8 +421,8 @@ function describe(a){
 async function loadLog(){
   const { data, error } = await sb.from('audit_log').select('*').order('at',{ascending:false}).limit(300);
   if (error) { $('logTable').innerHTML = `<tr><td>${esc(error.message)}</td></tr>`; return; }
-  $('logTable').innerHTML = '<tr><th>When</th><th>Who</th><th>What</th><th>Details</th></tr>' +
-    data.map(a=>`<tr><td>${fmtTime(a.at)}</td><td>${esc(a.who)}</td><td>${esc(a.action)} #${a.fillup_id}</td><td class="diff">${describe(a)}</td></tr>`).join('');
+  $('logTable').innerHTML = '<tr class="hh"><th>When</th><th>Who</th><th>What</th><th>Details</th></tr>' +
+    data.map(a=>`<tr><td class="wh">${fmtTime(a.at)}</td><td class="wo">${esc(a.who)}</td><td class="wa"><span class="act ${esc(a.action)}">${esc(a.action)}</span> #${a.fillup_id}</td><td class="diff dt">${describe(a)}</td></tr>`).join('');
 }
 
 /* ---------- settings (admin) ---------- */
