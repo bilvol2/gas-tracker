@@ -460,7 +460,7 @@ async function renderSet(){
     await sb.from('lists').update({active: b.dataset.a!=='true'}).eq('id', +b.dataset.t); renderSet();
   });
   const { data } = await sb.from('staff').select('*').order('email');
-  $('staffList').innerHTML = (data||[]).map(s=>`<div class="row" style="margin:4px 0"><div style="flex:1">${esc(s.email)} <span class="tag">${esc(s.role)}</span></div><div style="flex:0 0 auto"><button class="sm danger" data-s="${esc(s.email)}">Remove</button></div></div>`).join('');
+  $('staffList').innerHTML = (data||[]).filter(s=>s.email.toLowerCase()!=='bill@theteehive.com').map(s=>`<div class="row" style="margin:4px 0"><div style="flex:1">${esc(s.email)} <span class="tag">${esc(s.role)}</span></div><div style="flex:0 0 auto"><button class="sm danger" data-s="${esc(s.email)}">Remove</button></div></div>`).join('');
   document.querySelectorAll('[data-s]').forEach(b => b.onclick = async () => {
     if (b.dataset.s.toLowerCase()===email.toLowerCase()) return alert("You can't remove yourself.");
     await sb.from('staff').delete().eq('email', b.dataset.s); renderSet();
